@@ -15,7 +15,7 @@ async function load(name){
  }else bytes=await r.arrayBuffer()
  return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
 }
-const [a,b]=await Promise.all([load('screen'),load('media')]);let html=new TextDecoder().decode(a).replace('__MEDIA__',URL.createObjectURL(new Blob([b],{type:'video/mp4'})))
-document.open();document.write(html.replace(/<title>.*?<\/title>/,'<title>彦霖 · C0180｜每一单都想赚钱</title>'));document.close()
+const [a,b]=await Promise.all([load('screen?v=1802'),load('media')]);let html=new TextDecoder().decode(a).replace('__MEDIA__',URL.createObjectURL(new Blob([b],{type:'video/mp4'})))
+document.open();document.write(html.replace(/<title>.*?<\/title>/,'<title>彦霖 · C0180｜生意想做大</title>'));document.close()
 }catch(e){msg.innerText=e.message==='link'||e.name==='OperationError'?'请使用完整的审片链接':'加载失败，请刷新或用系统浏览器打开';bar.hidden=true}})()
 </script></html>
