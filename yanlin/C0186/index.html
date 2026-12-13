@@ -6,7 +6,7 @@
 let hex=location.hash.slice(1);if(!/^[0-9a-f]{64}$/.test(hex))throw Error('link')
 const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),n=>parseInt(n,16)),'AES-GCM',false,['decrypt'])
 async function load(name){
- if(name==='media'){let n=0;const blocks=await Promise.all(Array.from({length:6},async(_,i)=>{let r=await fetch('./m'+i);if(!r.ok)throw Error('network');let b=await r.arrayBuffer();bar.max=6;bar.value=++n;return b}));const bytes=await new Blob(blocks).arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))}
+ if(name==='media'){let n=0;const blocks=await Promise.all(Array.from({length:6},async(_,i)=>{let r=await fetch('./r2m'+i);if(!r.ok)throw Error('network');let b=await r.arrayBuffer();bar.max=6;bar.value=++n;return b}));const bytes=await new Blob(blocks).arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))}
  const r=await fetch('./'+name);if(!r.ok)throw Error('network')
  let bytes
  if(name==='media'&&r.body&&r.headers.get('Content-Length')){
@@ -16,7 +16,7 @@ async function load(name){
  }else bytes=await r.arrayBuffer()
  return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
 }
-const [a,b]=await Promise.all([load('screen'),load('media')]);let html=new TextDecoder().decode(a).replace('__MEDIA__',URL.createObjectURL(new Blob([b],{type:'video/mp4'})))
+const [a,b]=await Promise.all([load('screen-r2'),load('media')]);let html=new TextDecoder().decode(a).replace('__MEDIA__',URL.createObjectURL(new Blob([b],{type:'video/mp4'})))
 document.open();document.write(html.replace(/<title>.*?<\/title>/,'<title>彦霖 · C0186｜你宁愿自己吃亏</title>'));document.close()
 }catch(e){msg.innerText=e.message==='link'||e.name==='OperationError'?'请使用完整的审片链接':'加载失败，请刷新或用系统浏览器打开';bar.hidden=true}})()
 </script></html>
