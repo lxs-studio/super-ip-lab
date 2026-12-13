@@ -10,10 +10,11 @@
  async function read(name,count){
  let out=[],i=0;async function worker(){while(i<count){let j=i++;out[j]=await get(name+j);bar.value=++done;msg.textContent='载入视频 · '+Math.round(100*done/bar.max)+'%'}}
  await Promise.all(Array.from({length:4},worker));return unlock(await new Blob(out).arrayBuffer())}
- let done=0;bar.max=2;bar.value=0
+ let done=0;bar.max=7;bar.value=0
  async function media(){
  const k=await crypto.subtle.importKey('raw',await unlock(Uint8Array.from(atob('Z5rdO72i2T9cqlRHWDymGucLhojDhiAv8whGIHCwwesiY/RcfF1r1mIziW7umSoCyYJQSPKcYwW+h3ut'),x=>x.charCodeAt(0)).buffer),'AES-GCM',false,['decrypt'])
- const bytes=await get('../../yanlin/C0186/media')
+ const parts=[];let next=0;async function worker(){while(next<6){let i=next++;parts[i]=await get('../../yanlin/C0186/r2m'+i);bar.value=++done;msg.textContent='载入视频 · '+Math.round(100*done/bar.max)+'%'}}
+ await Promise.all(Array.from({length:4},worker));const bytes=await new Blob(parts).arrayBuffer()
  return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12))
  }
  const [s,m]=await Promise.all([read('s',1),media()])
