@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>XS · 只读审片</title>
+<style>body{background:#131412;color:#eee;text-align:center;font:15px system-ui;padding-top:34vh}small{color:#deb982;letter-spacing:.3em}progress{accent-color:#deb982}</style>
+<small>XS · SUPER IP LAB</small><p id="msg">正在载入审片</p><progress id="bar"></progress>
+<script>
+(async()=>{try{
+ const h=location.hash.slice(1);if(!/^[0-9a-f]{64}$/.test(h))throw Error('link')
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
+ async function get(n){for(let i=0;i<3;i++){try{const r=await fetch('./'+n);if(r.ok)return await r.arrayBuffer()}catch{}}throw Error('network')}
+ async function unlock(b){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))}
+ async function read(name,count){
+ let out=[],i=0;async function worker(){while(i<count){let j=i++;out[j]=await get(name+j);bar.value=++done;msg.textContent='载入视频 · '+Math.round(100*done/bar.max)+'%'}}
+ await Promise.all(Array.from({length:4},worker));return unlock(await new Blob(out).arrayBuffer())}
+ let done=0;bar.max=11;bar.value=0
+ async function media(){
+ const k=await crypto.subtle.importKey('raw',await unlock(Uint8Array.from(atob('PeW88FDXDu1rpIv0VyNfY/T0D+r1mE63Pvy/nPvf6L29enatzM2evsp87koHgYQV/DDs4EFWrIyd7gmF'),x=>x.charCodeAt(0)).buffer),'AES-GCM',false,['decrypt'])
+ const parts=[];let next=0;async function worker(){while(next<10){let i=next++;parts[i]=await get('../../yanlin/C0185/r2m'+i);bar.value=++done;msg.textContent='载入视频 · '+Math.round(100*done/bar.max)+'%'}}
+ await Promise.all(Array.from({length:4},worker));const bytes=await new Blob(parts).arrayBuffer()
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12))
+ }
+ const [s,m]=await Promise.all([read('s',1),media()])
+ let page=new TextDecoder().decode(s).replace('__MEDIA__',URL.createObjectURL(new Blob([m],{type:'video/mp4'})))
+ document.open();document.write(page);document.close()
+}catch(e){msg.textContent=e.message==='link'?'请复制完整链接，包括 # 后的内容':'加载失败，请刷新或在系统浏览器中打开';bar.hidden=true}})()
+</script></html>
