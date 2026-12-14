@@ -3,9 +3,17 @@
 <small>XS · SUPER IP LAB</small><p id="msg">正在载入审片</p><progress id="bar"></progress>
 <script>
 (async()=>{try{
- const h=location.hash.slice(1);if(!/^[0-9a-f]{64}$/.test(h))throw Error('link')
- const key=await crypto.subtle.importKey('raw',Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
- async function get(n){for(let i=0;i<3;i++){try{const r=await fetch('./'+n);if(r.ok)return await r.arrayBuffer()}catch{}}throw Error('network')}
+ const hex=value=>Uint8Array.from(value.match(/../g),x=>parseInt(x,16))
+ const h=location.hash.slice(1),token=new URLSearchParams(location.search).get('xs')||''
+ const openKey=b=>crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])
+ let key
+ if(/^[0-9a-f]{32}$/.test(token)){
+  const data=hex('51c9784891bf80b1d9b97d427f4330bf3e969d73cb5347b5f468a0529db917c63f564ec54116ed359434b9ec5f9dfe89e1a4c05e9023aeba2b3c0c09')
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await openKey(hex(token)),data.slice(12))
+  key=await openKey(raw)
+ }else if(/^[0-9a-f]{64}$/.test(h))key=await openKey(hex(h))
+ else throw Error('link')
+ async function get(n){for(let i=0;i<3;i++){try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),22000);try{const r=await fetch('./'+n,{signal:c.signal,referrerPolicy:'no-referrer'});if(r.ok)return await r.arrayBuffer()}finally{clearTimeout(timer)}}catch{}}throw Error('network')}
  async function unlock(b){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))}
  async function read(name,count){
  let out=[],i=0;async function worker(){while(i<count){let j=i++;out[j]=await get(name+j);bar.value=++done;msg.textContent='载入视频 · '+Math.round(100*done/bar.max)+'%'}}
@@ -14,5 +22,5 @@
  const [s,m]=await Promise.all([read('s',1),read('m',17)])
  let page=new TextDecoder().decode(s).replace('__MEDIA__',URL.createObjectURL(new Blob([m],{type:'video/mp4'})))
  document.open();document.write(page);document.close()
-}catch(e){msg.textContent=e.message==='link'?'请复制完整链接，包括 # 后的内容':'加载失败，请刷新或在系统浏览器中打开';bar.hidden=true}})()
+}catch(e){msg.textContent=e.message==='link'?'链接不完整，请让发送人从总台重新复制整条团队链接':'加载失败，请刷新或在系统浏览器中打开';bar.hidden=true}})()
 </script></html>
