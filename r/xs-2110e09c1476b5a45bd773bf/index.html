@@ -13,11 +13,11 @@
   key=await openKey(raw)
  }else if(/^[0-9a-f]{64}$/.test(h))key=await openKey(hex(h))
  else throw Error('link')
- async function get(n){for(let i=0;i<3;i++){try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),22000);try{const r=await fetch('./'+n,{signal:c.signal,referrerPolicy:'no-referrer'});if(r.ok)return await r.arrayBuffer()}finally{clearTimeout(timer)}}catch{}}throw Error('network')}
+ async function get(n){for(let i=0;i<3;i++){try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),110000);try{const r=await fetch('./'+n,{signal:c.signal,referrerPolicy:'no-referrer'});if(r.ok)return await r.arrayBuffer()}finally{clearTimeout(timer)}}catch{}}throw Error('network')}
  async function unlock(b){return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))}
  async function read(name,count){
  let out=[],i=0;async function worker(){while(i<count){let j=i++;out[j]=await get(name+j);bar.value=++done;msg.textContent='载入视频 · '+Math.round(100*done/bar.max)+'%'}}
- await Promise.all(Array.from({length:4},worker));return unlock(await new Blob(out).arrayBuffer())}
+ await Promise.all(Array.from({length:3},worker));return unlock(await new Blob(out).arrayBuffer())}
  let done=0;bar.max=17;bar.value=0
  const [s,m]=await Promise.all([read('s',1),read('m',16)])
  let page=new TextDecoder().decode(s).replace('__MEDIA__',URL.createObjectURL(new Blob([m],{type:'video/mp4'})))
