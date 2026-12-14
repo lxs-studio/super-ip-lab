@@ -8,7 +8,7 @@
  const openKey=b=>crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])
  let key
  if(/^[0-9a-f]{32}$/.test(token)){
-  const data=hex('b554323ee544eccd79e05bd72f28d981b67973290518b7f78c73c3c0b3d1afcf1abe4e9c6a5bcf3b53ab3bd67bb546bedde07eaacfb99d2596e75eb9')
+  const data=hex('b9a5f0dde45d12ef3b043e0005d20318eb09d72a348bccd3b399f4fbbcc303ad44a259ff0e4ba2040facad41d6451310f5e065b3d3521798961d07f4')
   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await openKey(hex(token)),data.slice(12))
   key=await openKey(raw)
  }else if(/^[0-9a-f]{64}$/.test(h))key=await openKey(hex(h))
@@ -21,6 +21,8 @@
  let done=0;bar.max=21;bar.value=0
  const [s,m]=await Promise.all([read('s',1),read('m',20)])
  let page=new TextDecoder().decode(s).replace('__MEDIA__',URL.createObjectURL(new Blob([m],{type:'video/mp4'})))
+ // Keep the full-size composition from expanding mobile layout before fit() runs.
+ if(page.includes('function fit(')&&page.includes('id="stage"'))page=page.replace('<main>', '<style>main>article{overflow:hidden!important}main>article>nav{max-width:98vw}</style><main>')
  document.open();document.write(page);document.close()
 }catch(e){msg.textContent=e.message==='link'?'链接不完整，请让发送人从总台重新复制整条团队链接':'加载失败，请刷新或在系统浏览器中打开';bar.hidden=true}})()
 </script></html>
